@@ -1802,7 +1802,7 @@ function M.locations_to_items(locations, position_encoding)
 
   for uri, rows in vim.spairs(grouped) do
     table.sort(rows, position_sort)
-    local filename = vim.uri.to_fname(uri)
+    local filename = vim.fn.fnamemodify(vim.uri.to_fname(uri), ":.")
 
     local line_numbers = {}
     for _, temp in ipairs(rows) do
@@ -1813,7 +1813,7 @@ function M.locations_to_items(locations, position_encoding)
     end
 
     -- get all the lines for this uri
-    local lines = get_lines(vim.uri.to_buf(uri), line_numbers)
+    local lines = get_lines(vim.fn.bufadd(filename), line_numbers)
 
     for _, temp in ipairs(rows) do
       local pos = temp.start
