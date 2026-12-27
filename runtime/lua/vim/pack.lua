@@ -1359,17 +1359,6 @@ local function compute_feedback_lines(plug_list, skip_same_sha)
   return vim.split(table.concat(lines, '\n\n'), '\n')
 end
 
---- @param plug_list vim.pack.Plug[]
-local function feedback_log(plug_list)
-  local lines = { ('========== Update %s =========='):format(get_timestamp()) }
-  vim.list_extend(lines, compute_feedback_lines(plug_list, true))
-  lines[#lines + 1] = ''
-
-  local log_path = vim.fn.stdpath('log') .. '/nvim-pack.log'
-  vim.fn.mkdir(vim.fs.dirname(log_path), 'p')
-  vim.fn.writefile(lines, log_path, 'a')
-end
-
 --- @param lines string[]
 --- @param on_finish fun(bufnr: integer)
 local function show_confirm_buf(lines, on_finish)
@@ -1567,7 +1556,6 @@ function M.update(names, opts)
   end
 
   if opts.force then
-    feedback_log(plug_list)
     return
   end
 
@@ -1587,7 +1575,6 @@ function M.update(names, opts)
     update_list(plugs_to_update)
 
     lock_write()
-    feedback_log(plugs_to_update)
   end)
 end
 
