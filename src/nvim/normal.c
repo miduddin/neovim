@@ -35,6 +35,7 @@
 #include "nvim/errors.h"
 #include "nvim/eval.h"
 #include "nvim/eval/buffer.h"
+#include "nvim/eval/fs.h"
 #include "nvim/eval/typval.h"
 #include "nvim/eval/vars.h"
 #include "nvim/ex_cmds.h"
@@ -3923,7 +3924,13 @@ static void nv_gotofile(cmdarg_T *cap)
       autowrite(curbuf, false);
     }
     setpcmark();
-    if (do_ecmd(0, ptr, NULL, NULL, ECMD_LAST,
+
+    const char *fname = ptr;
+    size_t len = strlen(fname);
+    size_t usedlen = 0;
+    modify_fname(":.", false, &usedlen, (char**)&fname, &ptr, &len, false);
+
+    if (do_ecmd(0, fname, NULL, NULL, ECMD_LAST,
                 buf_hide(curbuf) ? ECMD_HIDE : 0, curwin) == OK
         && cap->nchar == 'F' && lnum >= 0) {
       curwin->w_cursor.lnum = lnum;
